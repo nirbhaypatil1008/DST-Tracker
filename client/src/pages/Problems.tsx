@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { fetchJson } from '../utils/fetchJson'
 
 type Problem = {
   id: number
@@ -16,10 +17,8 @@ export default function Problems() {
   useEffect(() => {
     async function load() {
       try {
-        const res = await fetch('/api/problems')
-        if (!res.ok) throw new Error(`API error: ${res.status}`)
-        const data = await res.json()
-        setProblems(data)
+        const data = await fetchJson('/api/problems')
+        setProblems(data || [])
       } catch (err: any) {
         setError(err.message || 'Unknown error')
       } finally {

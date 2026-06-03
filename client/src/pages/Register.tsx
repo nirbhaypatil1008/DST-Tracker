@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { fetchJson } from '../utils/fetchJson'
 
 export default function Register() {
   const [name, setName] = useState('')
@@ -15,16 +16,11 @@ export default function Register() {
     setSuccess(null)
 
     try {
-      const response = await fetch('/api/auth/register', {
+      await fetchJson('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password }),
       })
-      const data = await response.json()
-      if (!response.ok) {
-        setError(data.error || 'Registration failed')
-        return
-      }
       setSuccess('Registration successful! Redirecting to login...')
       setTimeout(() => navigate('/login'), 1200)
     } catch (err: any) {

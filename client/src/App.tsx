@@ -8,18 +8,20 @@ import Register from './pages/Register'
 export default function App() {
   return (
     <BrowserRouter>
-      <nav style={{ padding: 12, borderBottom: '1px solid #eee', background: '#f8fafc' }}>
-        <Link to="/" style={{ marginRight: 18, fontWeight: 600, color: '#111' }}>Home</Link>
-        <Link to="/problems" style={{ marginRight: 18, color: '#111' }}>Problems</Link>
-        <Link to="/login" style={{ marginRight: 18, color: '#111' }}>Login</Link>
-        <Link to="/register" style={{ color: '#111' }}>Register</Link>
+      <nav className="app-nav">
+        <Link to="/">Home</Link>
+        <Link to="/problems">Problems</Link>
+        <Link to="/login">Login</Link>
+        <Link to="/register">Register</Link>
       </nav>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/problems" element={<Problems />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-      </Routes>
+      <div className="app-shell">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/problems" element={<Problems />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+        </Routes>
+      </div>
     </BrowserRouter>
   )
 }

@@ -1,4 +1,4 @@
-const db = require('../db');
+const store = require('../store');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -11,18 +11,13 @@ async function register(req, res, next) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const existing = await db.query('SELECT id FROM users WHERE email = $1', [email]);
-    if (existing.rows.length > 0) {
+    const existing = await store.findUserByEmail(email);
+    if (existing) {
       return res.status(409).json({ error: 'Email is already registered' });
     }
 
     const password_hash = await bcrypt.hash(password, 10);
-    const result = await db.query(
-      `INSERT INTO users (name, email, password_hash) VALUES ($1, $2, $3) RETURNING id, name, email, role, created_at`,
-      [name || null, email, password_hash]
-    );
-
-    const user = result.rows[0];
+    const user = await store.createUser({ name, email, password_hash, role: 'student' });
     const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
     res.status(201).json({ user, token });
   } catch (err) {
@@ -37,12 +32,11 @@ async function login(req, res, next) {
       return res.status(400).json({ error: 'Email and password are required' });
     }
 
-    const result = await db.query('SELECT id, name, email, password_hash, role FROM users WHERE email = $1', [email]);
-    if (result.rows.length === 0) {
+    const user = await store.findUserByEmail(email);
+    if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
 
-    const user = result.rows[0];
     const isMatch = await bcrypt.compare(password, user.password_hash);
     if (!isMatch) {
       return res.status(401).json({ error: 'Invalid credentials' });

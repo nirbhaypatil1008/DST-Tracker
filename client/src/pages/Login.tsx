@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { fetchJson } from '../utils/fetchJson'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -14,16 +15,11 @@ export default function Login() {
     setMessage(null)
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const data = await fetchJson('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
       })
-      const data = await response.json()
-      if (!response.ok) {
-        setError(data.error || 'Login failed')
-        return
-      }
       localStorage.setItem('dsaToken', data.token)
       localStorage.setItem('dsaUser', JSON.stringify(data.user))
       setMessage('Login successful! Redirecting...')
