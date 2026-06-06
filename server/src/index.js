@@ -34,8 +34,11 @@ if (process.env.NODE_ENV === 'production') {
 
 // Generic error handler
 app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ error: 'Internal server error' });
+  console.error("ERROR STACK:", err.stack || err);
+
+  res.status(500).json({
+    error: err.message || "Internal server error"
+  });
 });
 
 const PORT = process.env.PORT || 4000;
